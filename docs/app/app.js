@@ -493,7 +493,8 @@
     for (const [btn, dlg] of [['open-cart', 'd-cart'], ['open-types', 'd-types'], ['open-guide', 'd-guide']]) $(btn).addEventListener('click', () => $(dlg).showModal());
     document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }));
     window.addEventListener('hashchange', fromHash);
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.cur && !document.querySelector('dialog[open]')) close(); });
+    // 글을 쓰거나 고르는 칸에서 누른 Esc는 그 칸의 일(검색어 지우기 등)만 하게 둠
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.cur && !document.querySelector('dialog[open]') && !e.target.closest('input, textarea, select')) close(); });
     const themes = [['', '자동'], ['light', '밝게'], ['dark', '어둡게']];
     let th = Math.max(0, themes.findIndex((x) => x[0] === store.get('theme', '')));
     const paint = () => { document.documentElement.dataset.theme = themes[th][0]; $('theme').textContent = themes[th][1]; };

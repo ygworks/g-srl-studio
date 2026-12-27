@@ -6,7 +6,9 @@
 
 ## 여는 법
 
-`docs` 폴더의 `g-srl-studio.html`을 더블클릭합니다. 설치도 인터넷 연결도 필요 없습니다.
+웹에서 바로 쓰기: https://ygworks.github.io/g-srl-studio/
+
+내려받아 쓰려면 `docs` 폴더의 `g-srl-studio.html`을 더블클릭합니다. 설치도 인터넷 연결도 필요 없습니다.
 파일 하나만 따로 옮기면 열리지 않으니 `docs` 폴더를 통째로 두세요.
 
 ## 수업에서 쓰는 법

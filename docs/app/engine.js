@@ -254,7 +254,9 @@
     add(`* 1단계 질문 ${n}개를 모두 통과하면, ${meGa} 답한 내용을 넣어 **${fmt}**${josa(fmt, '으로/로')} 만들어줘.`);
     add('* *(AI 참고: 학생에게 디자인·색·비율·코딩 방식을 따로 묻지 말고 아래 설계도를 그대로 적용해!)*');
     add(html ? '  * **화면 구성(위→아래):**' : '  * **작품 구성:**');
-    d.layout.forEach((x) => add(`    * ${x}`));
+    // 같은 말을 두세 번 적지 않게: 동영상 금지는 'GIF 규칙' 한 줄에만, 작품 구성에 이미 있는 규격 줄은 다시 쓰지 않음
+    const gifDup = (x) => type.category === 'gif' && /동영상 생성/.test(x);
+    d.layout.filter((x) => !gifDup(x)).forEach((x) => add(`    * ${x}`));
     if (d.buttons && d.buttons.length) {
       add('  * **버튼 동작:**');
       d.buttons.forEach((b) => add(`    * \`[${b.name.replace(/^[[\] ]+|[[\] ]+$/g, '')}]\`: ${b.action}`));
@@ -265,7 +267,7 @@
       add(`  * **기술 규격:** 외부 CDN·이미지 파일 없이 HTML·CSS·순수 JavaScript만 사용, 180~260줄 안쪽으로 짧게, ${d.style || '밝은 색감'}, 큰 한글 글씨, 코딩 설명 생략 후 바로 미리보기 실행`);
       add('  * **잘림·환경 대비:** 코드가 중간에 끊기면 "이어서"라고 할 때 끊긴 줄부터 이어 써 줘. 미리보기가 안 되는 화면이면 같은 내용을 표와 글로 대신 보여줘.');
     } else {
-      type.tech.slice(0, 2).forEach((x) => add(`  * ${x}`));
+      type.tech.slice(0, 2).filter((x) => !gifDup(x) && !d.layout.some((l) => strip(l) === strip(x))).forEach((x) => add(`  * ${x}`));
       if (d.style) add(`  * **표현 방식:** ${d.style}`);
       if (type.category === 'gif') add('  * **GIF 규칙:** 동영상 생성 기능은 계정 한도 초과 방지를 위해 절대 사용하지 말고, 반드시 가벼운 GIF 형식으로 만들어줘. 화면 비율 1:1, 짧은 반복 움직임, 그림 속 글자 없음');
       if (type.category === 'gif' || type.category === 'image') add('  * **생성 실패 대비:** 이미지·GIF 만들기가 안 되거나 한도가 넘으면 같은 장면을 SVG 그림이나 장면 설명 글로 대신 보여줘. 그림이 안 보인다고 하면 코드를 다시 주지 말고, 종이에 직접 그릴 수 있게 무엇을 어디에 그릴지 칸마다 한 줄씩 글로 알려줘(고치기 1번으로 세지 않기).');

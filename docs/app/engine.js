@@ -49,9 +49,9 @@
 
   const strip = (s) => String(s || '').trim().replace(/[.。]+$/, '');
   const quoteSafe = (s) => strip(s).replace(/"/g, "'");
-  // 기록처럼 끝난 예('~라고 답함')를 들려주는 말('~라고 답했어')로
-  const talk = (s) => s.replace(/함$/, '했어').replace(/씀$/, '썼어').replace(/냄$/, '냈어')
-    .replace(/([가-힣])음$/, (_, x) => x + ([0, 8].includes(Math.floor(((x.charCodeAt(0) - 0xac00) % 588) / 28)) ? '았어' : '었어')); // 담음→담았어, 읽음→읽었어
+  // 기록처럼 끝난 예('~라고 답함')를 들려주는 말('~라고 답했어')로, 끝에 마침표 하나 (따옴표·?·!로 끝나면 그대로)
+  const talk = (s) => ((t) => t + (/['"”’?!]$/.test(t) ? '' : '.'))(s.replace(/함$/, '했어').replace(/씀$/, '썼어').replace(/냄$/, '냈어')
+    .replace(/([가-힣])음$/, (_, x) => x + ([0, 8].includes(Math.floor(((x.charCodeAt(0) - 0xac00) % 588) / 28)) ? '았어' : '었어'))); // 담음→담았어, 읽음→읽었어
   const bare = (s) => String(s).replace(/\s*[(（][^)）]*[)）]/g, '').trim() || String(s);
   const gradeName = (g) => (g ? `${g}학년` : '공통');
 
@@ -88,7 +88,7 @@
       },
       {
         label: '친구 생각 살펴보기',
-        ask: `"어떤 친구 이야기를 들려줄게. ${talk(quoteSafe(trap.example))}. 이 친구의 생각이나 방법이 맞을까?"라고 물어봐 줘.`,
+        ask: `"어떤 친구 이야기를 들려줄게. ${talk(quoteSafe(trap.example))} 이 친구의 생각이나 방법이 맞을까?"라고 물어봐 줘.`,
         pass: '맞는지 틀린지 스스로 정하고, 교과서나 내 경험에서 찾은 까닭을 1가지 이상 말하기',
       },
       {

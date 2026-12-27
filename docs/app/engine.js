@@ -66,50 +66,15 @@
     html_maker_blueprint: [['작동해 보기', '순서대로 불이 켜지기'], ['설명 열기', '고른 단계의 재료와 까닭을 펼치기']],
   };
 
-  // ── 활동마다 '친구 생각' 질문에 쓸 틀린 생각 고르기 ─────────
-  // 오늘의 주제와 가장 많이 겹치는 틀린 생각을 고름(두 글자 묶음으로 견줌).
-  // 같은 단원의 다른 활동과 겹치면 점수를 깎아, 또 해도 같은 질문만 나오지 않게 함. 비기면 활동 차례대로 돌려 씀
-  const STOP2 = new Set(['하기', '만들', '보기', '에서', '으로', '하고', '는지', '하는', '이야', '기를', '들기', '드는', '카드', '보드', '내가', '친구', '한다', '생각', '있는', '하며', '까닭', '에게', '이나']);
-  function grams(s) {
-    const g = new Set();
-    for (const w of String(s || '').replace(/[^가-힣A-Za-z0-9 ]/g, ' ').split(/\s+/)) {
-      for (let i = 0; i + 1 < w.length; i++) { const b = w.slice(i, i + 2).toLowerCase(); if (!STOP2.has(b)) g.add(b); }
-    }
-    return g;
-  }
-  const trapMemo = new WeakMap();
-  function trapIndexes(card) {
-    if (trapMemo.has(card)) return trapMemo.get(card);
-    const ms = card.misconceptions;
-    const mg = ms.map((t) => grams([t.wrong, t.example, t.correct].join(' ')));
-    const used = ms.map(() => 0);
-    const out = (card.picks || []).map((p, k) => {
-      const pg = grams([p.idea, p.task, p.check].join(' '));
-      const rot = k % ms.length;
-      let best = rot;
-      let top = -Infinity;
-      for (let j = 0; j < ms.length; j++) {
-        const i = (rot + j) % ms.length;
-        let hit = 0;
-        for (const x of pg) if (mg[i].has(x)) hit++;
-        const sc = hit - 2 * used[i];
-        if (sc > top) { top = sc; best = i; }
-      }
-      used[best]++;
-      return best;
-    });
-    trapMemo.set(card, out);
-    return out;
-  }
-
   function compose(unit, card, type) {
     const sn = type.short_name;
     const pick = (card.picks || []).find((p) => p.type === type.id) || {};
     const kc = card.key_concepts.map(bare);
     const kcs = kc.slice(0, 3).join(', ');
     const steps = type.steps.map(strip);
-    const k = (card.picks || []).indexOf(pick);
-    const trap = card.misconceptions[k >= 0 ? trapIndexes(card)[k] : 0];
+    // '친구 생각' 질문의 틀린 생각: 만드는 쪽(match_traps.py)이 주제에 맞춰 골라 둔 짝을 쓰고, 없으면 활동 차례대로 돌려 씀
+    const ms = card.misconceptions;
+    const trap = ms.find((t) => t.id === pick.trap) || ms[Math.max(0, (card.picks || []).indexOf(pick)) % ms.length];
     const crit = card.pass_criteria || [];
     const surprise = strip(pick.surprise || type.surprise[0]);
     const questions = [

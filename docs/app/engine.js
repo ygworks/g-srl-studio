@@ -296,7 +296,9 @@
     add('```');
     add(`[📌 ${gs} ${subj} ${pn} 완성 기록]`);
     // '알게 된 점' 칸은 따로 묻는 말이 없어 늘 비므로, 위 질문의 답을 적는 칸으로 바꿈
-    c.record_fields.filter((x) => !/알게 된/.test(x)).slice(0, 4).forEach((x) => add(`- ${x.replace(/:$/, '')}:`));
+    // 모둠이면 함께 낸 답의 칸은 '우리 모둠이'로 ('내가 맡은 역할'·'나의 다짐'처럼 저마다의 것은 그대로)
+    const recOurs = (x) => (group ? x.replace(/(^|\s)내가 (설명한|찾은|바로잡은|판단한|고른|만든) /g, '$1우리 모둠이 $2 ').replace(/(^|\s)내 판단/g, '$1우리 모둠의 판단') : x);
+    c.record_fields.filter((x) => !/알게 된/.test(x)).slice(0, 4).forEach((x) => add(`- ${recOurs(x.replace(/:$/, ''))}:`));
     add(`- 생각 정리 ${refl.length - last.length > 1 ? '1·2' : '1'}번 답(쓴 그대로):`);
     if (guess) add('- 예상과 견주어 보기(쓴 그대로):');
     add(`- ${meGa} 한 것과 AI가 해 준 것(쓴 그대로):`);

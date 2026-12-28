@@ -142,7 +142,7 @@
         };
     const title = unit.title.replace(/^.*› /, '');
     return {
-      title: `${title} ${((w) => (w.length > 1 && title.endsWith(w) ? sn.slice(w.length + 1) : sn))(sn.split(' ')[0])} 만들기`, // '막대 그래프 그래프 실험실'·'그림그래프 그래프'가 되지 않게
+      title: `${((w) => (w.length > 1 && title.endsWith(w) ? title + sn.slice(w.length) : `${title} ${sn}`))(sn.split(/[ ·]/)[0])} 만들기`, // '막대 그래프 그래프 실험실'·'그림그래프 그래프'·'움직임 움직임·작전판'이 되지 않게
       today_topic: pick.idea ? strip(pick.idea) : `${kcs}${josa(kcs, '을/를')} 내 말로 설명하고 ${sn}에 담기`,
       key_words: kc.slice(0, 5),
       product: type.output,

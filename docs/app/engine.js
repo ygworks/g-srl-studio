@@ -50,8 +50,31 @@
   const strip = (s) => String(s || '').trim().replace(/[.。]+$/, '');
   const quoteSafe = (s) => strip(s).replace(/"/g, "'");
   // 기록처럼 끝난 예('~라고 답함')를 들려주는 말('~라고 답했어')로, 끝에 마침표 하나 (따옴표·?·!로 끝나면 그대로)
-  const talk = (s) => ((t) => t + (/['"”’?!]$/.test(t) ? '' : '.'))(s.replace(/함$/, '했어').replace(/씀$/, '썼어').replace(/냄$/, '냈어')
-    .replace(/([가-힣])음$/, (_, x) => x + ([0, 8].includes(Math.floor(((x.charCodeAt(0) - 0xac00) % 588) / 28)) ? '았어' : '었어'))); // 담음→담았어, 읽음→읽었어
+  const talk = (s) => ((t) => t + (/['"”’?!]$/.test(t) ? '' : '.'))(talkDa(s.replace(/함$/, '했어').replace(/씀$/, '썼어').replace(/냄$/, '냈어')
+    .replace(/([가-힣])음$/, (_, x) => x + ([0, 8].includes(Math.floor(((x.charCodeAt(0) - 0xac00) % 588) / 28)) ? '았어' : '었어')))); // 담음→담았어, 읽음→읽었어
+  // 글말로 끝난 예('~라고 답한다', '~라고 말했다')도 들려주는 말('~라고 답했어', '말했어')로. 모르는 끝(다르다·없다 등)은 그대로
+  const DA_WORDS = { 쓴다: '썼어', 만든다: '만들었어', 고른다: '골랐어', 부른다: '불렀어', 따른다: '따랐어', 구른다: '굴렀어', 준다: '줬어', 둔다: '뒀어', 나온다: '나왔어', 분다: '불었어', 논다: '놀았어', 든다: '들었어', 튼다: '틀었어', 뛴다: '뛰었어', 다룬다: '다뤘어', 나눈다: '나눴어', 채운다: '채웠어', 멈춘다: '멈췄어', 바꾼다: '바꿨어', 묻는다: '물었어', 걷는다: '걸었어', 긋는다: '그었어', 잇는다: '이었어' };
+  const hang = (c) => c.charCodeAt(0) - 0xac00;
+  const mk = (cho, jung, jong) => String.fromCharCode(0xac00 + cho * 588 + jung * 28 + jong);
+  function talkDa(s) {
+    const m = s.match(/([가-힣]*)([가-힣])다$/);
+    if (!m) return s;
+    const head = s.slice(0, m.index), word = m[0], pre = m[1], last = m[2];
+    const w = DA_WORDS[Object.keys(DA_WORDS).find((k) => word.endsWith(k))];
+    if (w) { const k = Object.keys(DA_WORDS).find((x) => word.endsWith(x)); return head + word.slice(0, -k.length) + w; }
+    const c = hang(last), jong = c % 28, jung = Math.floor((c % 588) / 28), cho = Math.floor(c / 588);
+    if (jong === 20) return head + pre + last + '어'; // 했다·읽었다·있다 → 했어·읽었어·있어
+    if (last === '한' || last === '하') return head + pre + '했어'; // 답한다 → 답했어
+    if (last === '는' && pre) { // 읽는다 → 읽었어, 놓는다 → 놓았어
+      const p = hang(pre.slice(-1)), pj = Math.floor((p % 588) / 28);
+      return head + pre + ([0, 8].includes(pj) ? '았어' : '었어');
+    }
+    if (jong === 4) { // 그린다 → 그렸어, 간다 → 갔어, 낸다 → 냈어
+      if (jung === 20) return head + pre + mk(cho, 6, 20) + '어'; // ㅣ → ㅕ
+      if ([0, 1, 4, 5, 6].includes(jung)) return head + pre + mk(cho, jung, 20) + '어'; // ㅏ ㅐ ㅓ ㅔ ㅕ
+    }
+    return s;
+  }
   const bare = (s) => String(s).replace(/\s*[(（][^)）]*[)）]/g, '').trim() || String(s);
   const gradeName = (g) => (g ? `${g}학년` : '공통');
 

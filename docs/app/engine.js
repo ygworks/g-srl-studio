@@ -142,7 +142,7 @@
         };
     const title = unit.title.replace(/^.*› /, '');
     return {
-      title: `${title} ${sn} 만들기`,
+      title: `${title} ${((w) => (w.length > 1 && title.endsWith(w) ? sn.slice(w.length + 1) : sn))(sn.split(' ')[0])} 만들기`, // '막대 그래프 그래프 실험실'·'그림그래프 그래프'가 되지 않게
       today_topic: pick.idea ? strip(pick.idea) : `${kcs}${josa(kcs, '을/를')} 내 말로 설명하고 ${sn}에 담기`,
       key_words: kc.slice(0, 5),
       product: type.output,
@@ -204,7 +204,7 @@
     const short = unit.grade === 3 || group;
     const wrong = subj === '수학' ? '풀이' : '주장';
     const html = type.category === 'html';
-    const pn = group ? c.product_name.replace(/^모둠 /, '') : c.product_name; // '우리 모둠의 모둠 놀이판'이 되지 않게
+    const pn = c.product_name.replace(group ? /^(모둠|나만의) / : /^나만의 /, ''); // '우리 모둠의 모둠 놀이판'·'나만의 나만의'가 되지 않게
     const traps = card.misconceptions;
     const guess = time !== 't20' && n > 3; // 시작할 때 예상하고 끝에서 견주기 (짧은 수업은 뺌)
 
@@ -330,7 +330,7 @@
     add(`* ${meGa} 대답하면 학급 게시판에 붙여 넣을 수 있게 아래 양식으로 정리해 주고 미션을 마무리해 줘! ${meGa} 말하지 않은 내용은 지어내지 말고 빈칸으로 남겨 줘. ${meGa} 쓴 답은 줄이거나 고치지 말고 맞춤법까지 쓴 그대로 옮겨 줘(진짜 이름·학교만 별명으로). 점수나 등급은 매기지 마.`);
     add('');
     add('```');
-    add(`[📌 ${gs} ${subj} ${pn} 완성 기록]`);
+    add(`[📌 ${gs} ${subj} ${pn.startsWith(subj + ' ') ? pn.slice(subj.length + 1) : pn} 완성 기록]`); // '미술 미술 디자인'이 되지 않게
     // '알게 된 점' 칸은 따로 묻는 말이 없어 늘 비므로, 위 질문의 답을 적는 칸으로 바꿈
     // 모둠이면 함께 낸 답의 칸은 '우리 모둠이'로 ('내가 맡은 역할'·'나의 다짐'처럼 저마다의 것은 그대로)
     const recOurs = (x) => (group ? x.replace(/(^|\s)내가 (설명한|찾은|바로잡은|판단한|고른|만든) /g, '$1우리 모둠이 $2 ').replace(/(^|\s)내 판단/g, '$1우리 모둠의 판단') : x);

@@ -112,6 +112,11 @@
     const trap = ms.find((t) => t.id === pick.trap) || ms[Math.max(0, (card.picks || []).indexOf(pick)) % ms.length];
     const crit = card.pass_criteria || [];
     const surprise = strip(pick.surprise || type.surprise[0]);
+    // 3번 질문에서 막힐 때 생각할 곳: 옛 유형의 단계 문장은 '깜짝 미션(일반 예) 포함하기'라 오늘의 깜짝 미션과 다른 예가 섞임.
+    // 괄호 속 일반 예는 빼고, 넣을 곳(3컷·GIF 장면 등)이 없으면 작품의 어느 부분에 넣을지로 (12-29)
+    let stuck3 = steps[2].replace(/^깜짝 미션\s*\((?:[^()]|\([^()]*\))*\)/, '깜짝 미션');
+    if (/^깜짝 미션\s+(반드시\s+)?(포함|추가|적용|녹여|설계)/.test(stuck3)) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
+    else stuck3 = stuck3.replace(/^깜짝 미션 /, '깜짝 미션을 '); // '깜짝 미션 대본에 넣기' → '깜짝 미션을 대본에 넣기'
     const questions = [
       {
         label: '핵심 내용 떠올리기',
@@ -125,7 +130,7 @@
       },
       {
         label: '깜짝 미션 넣기',
-        ask: `"깜짝 미션은 ${((q) => (q.startsWith("'") ? q : `'${q}'`))(quoteSafe(surprise))}야. ${sn}에 어떻게 넣고 싶어?"라고 물어봐 줘. 떠올리기 어려워하면 "${quoteSafe(steps[2])}"부터 생각해 보자고 해 줘.`,
+        ask: `"깜짝 미션은 ${((q) => (q.startsWith("'") ? q : `'${q}'`))(quoteSafe(surprise))}야. ${sn}에 어떻게 넣고 싶어?"라고 물어봐 줘. 떠올리기 어려워하면 "${quoteSafe(stuck3)}"부터 생각해 보자고 해 줘.`,
         pass: '깜짝 미션이 들어 있고 이 단원 내용과 이어지게 말하기. 빠졌으면 어디에 넣을지 다시 묻기',
       },
       {

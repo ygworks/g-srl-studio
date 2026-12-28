@@ -137,7 +137,7 @@
     const design = type.design
       ? { layout: type.design.layout, buttons: type.design.buttons }
       : {
-          layout: [strip(type.tech[0]), `${unit.title}에서 배운 핵심 낱말과 내가 1단계에서 답한 내용`],
+          layout: [strip(type.tech[0]), `${unit.title.replace(/^.*› /, '')}에서 배운 핵심 낱말과 내가 1단계에서 답한 내용`],
           buttons: (OLD_BUTTONS[type.id] || []).map(([name, action]) => ({ name, action })),
         };
     const title = unit.title.replace(/^.*› /, '');

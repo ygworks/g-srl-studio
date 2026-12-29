@@ -104,7 +104,12 @@
   function compose(unit, card, type) {
     const sn = type.short_name;
     const pick = (card.picks || []).find((p) => p.type === type.id) || {};
-    const kc = card.key_concepts.map(bare);
+    // 오늘의 주제(pick.idea·task)에 나오는 핵심 개념을 앞으로: 단원 앞 3개만 쓰면 주제가 '고기압과 저기압'인데
+    // 1번 질문은 '기상 요소, 습도, 이슬과 안개와 구름'을 묻게 됨 (12-30, 717개)
+    const about = `${pick.idea || ''} ${pick.task || ''}`;
+    const inTopic = (w) => about.includes(w) || w.split(/\s+/).some((x) => x.length >= 2 && about.includes(x.replace(/(하기|기)$/, '')));
+    const kc0 = card.key_concepts.map(bare);
+    const kc = [...kc0.filter(inTopic), ...kc0.filter((w) => !inTopic(w))];
     const kcs = kc.slice(0, 3).join(', ');
     const steps = type.steps.map(strip);
     // '친구 생각' 질문의 틀린 생각: 만드는 쪽(match_traps.py)이 주제에 맞춰 골라 둔 짝을 쓰고, 없으면 활동 차례대로 돌려 씀

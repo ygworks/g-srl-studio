@@ -117,6 +117,9 @@
     let stuck3 = steps[2].replace(/^깜짝 미션\s*\((?:[^()]|\([^()]*\))*\)/, '깜짝 미션');
     if (/^깜짝 미션\s+(반드시\s+)?(포함|추가|적용|녹여|설계)/.test(stuck3)) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
     else stuck3 = stuck3.replace(/^깜짝 미션 /, '깜짝 미션을 '); // '깜짝 미션 대본에 넣기' → '깜짝 미션을 대본에 넣기'
+    // 막힐 때 생각할 곳이 깜짝 미션을 그대로 되풀이하면('관람객에게 던질 질문 1개 넣기' → '…질문 넣기') 도움이 안 되니 넣을 곳을 묻는 말로 (12-29)
+    const squash = (x) => x.replace(/[\s\d개를을가지]/g, '').replace(/^우리반/, '');
+    if (squash(surprise).includes(squash(stuck3)) || squash(stuck3).includes(squash(surprise))) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
     const questions = [
       {
         label: '핵심 내용 떠올리기',

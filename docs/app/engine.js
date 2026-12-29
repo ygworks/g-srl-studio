@@ -125,8 +125,10 @@
     const hit3 = words3.filter((w) => surprise.includes(w)).length;
     const near3 = words3.length > 0 && hit3 >= Math.min(2, words3.length) && hit3 / words3.length >= 0.6;
     if (near3 || squash(surprise).includes(squash(stuck3)) || squash(stuck3).includes(squash(surprise))) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
-    // 놀이판: 깜짝 미션이 늘 '~칸 넣기'라 '우리 모둠만의 특별 칸 규칙 넣기'는 같은 말이 됨 → 둘 자리와 까닭을 생각하게 (12-30)
-    else if (/특별 칸/.test(stuck3) && /칸/.test(surprise)) stuck3 = '그 칸을 놀이판 몇 번째에 두면 좋을지와 그 까닭';
+    // 새 유형 23종과 옛 유형 6종의 3번째 단계(types.json)는 12-30에 '깜짝 미션을 (작품의) 어디에 넣을지 정하기'로 바꿈:
+    // 전에는 '빠르기나 높낮이가 바뀌는 곳 넣기'처럼 그날 깜짝 미션과 다른 할 일이라 3번 질문에 할 일이 둘이 됨
+    // 깜짝 미션이 넣을 곳을 이미 말하면('마지막 자물쇠를 …', '3컷에 …') 어디에 넣을지 대신 어떤 모습으로 보일지를 생각하게
+    if (/어디에|몇 ?번째|몇째|어느|넣을 컷/.test(stuck3) && /(마지막|처음|첫\s?[가-힣]|\d+\s?컷|\d+\s?번째|[가-힣]째\s|한가운데|끝에|끝부분)/.test(surprise)) stuck3 = `깜짝 미션이 ${sn}에서 어떤 모습으로 보일지`;
     const questions = [
       {
         label: '핵심 내용 떠올리기',

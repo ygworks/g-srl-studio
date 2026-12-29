@@ -125,6 +125,8 @@
     const hit3 = words3.filter((w) => surprise.includes(w)).length;
     const near3 = words3.length > 0 && hit3 >= Math.min(2, words3.length) && hit3 / words3.length >= 0.6;
     if (near3 || squash(surprise).includes(squash(stuck3)) || squash(stuck3).includes(squash(surprise))) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
+    // 놀이판: 깜짝 미션이 늘 '~칸 넣기'라 '우리 모둠만의 특별 칸 규칙 넣기'는 같은 말이 됨 → 둘 자리와 까닭을 생각하게 (12-30)
+    else if (/특별 칸/.test(stuck3) && /칸/.test(surprise)) stuck3 = '그 칸을 놀이판 몇 번째에 두면 좋을지와 그 까닭';
     const questions = [
       {
         label: '핵심 내용 떠올리기',

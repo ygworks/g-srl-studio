@@ -119,7 +119,12 @@
     else stuck3 = stuck3.replace(/^깜짝 미션 /, '깜짝 미션을 '); // '깜짝 미션 대본에 넣기' → '깜짝 미션을 대본에 넣기'
     // 막힐 때 생각할 곳이 깜짝 미션을 그대로 되풀이하면('관람객에게 던질 질문 1개 넣기' → '…질문 넣기') 도움이 안 되니 넣을 곳을 묻는 말로 (12-29)
     const squash = (x) => x.replace(/[\s\d개를을가지]/g, '').replace(/^우리반/, '');
-    if (squash(surprise).includes(squash(stuck3)) || squash(stuck3).includes(squash(surprise))) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
+    // 거의 같은 말('요즘 하는 풍습 증거 1개 찾아 넣기' ↔ '생활 속에서 증거 1가지 찾아 넣기')도: 생각할 곳의 낱말 60% 이상(2개 이상)이 깜짝 미션에 있으면 (12-29)
+    const stem = (w) => w.replace(/(으로|에서|에게|과|와|을|를|에|의|로|이|가|은|는|도)$/, '');
+    const words3 = /^깜짝 미션/.test(stuck3) ? [] : (stuck3.match(/[가-힣A-Za-z]{2,}/g) || []).map(stem).filter((w) => w.length >= 2 && !['넣기', '넣어', '쓰기', '골라', '하나', '가지', '직접', '우리'].includes(w));
+    const hit3 = words3.filter((w) => surprise.includes(w)).length;
+    const near3 = words3.length > 0 && hit3 >= Math.min(2, words3.length) && hit3 / words3.length >= 0.6;
+    if (near3 || squash(surprise).includes(squash(stuck3)) || squash(stuck3).includes(squash(surprise))) stuck3 = `깜짝 미션을 ${sn}의 어느 부분에 넣으면 좋을지`;
     const questions = [
       {
         label: '핵심 내용 떠올리기',

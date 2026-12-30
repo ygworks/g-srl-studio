@@ -126,6 +126,11 @@
     const ms = card.misconceptions;
     const trap = ms.find((t) => t.id === pick.trap) || ms[Math.max(0, (card.picks || []).indexOf(pick)) % ms.length];
     const crit = card.pass_criteria || [];
+    // 1번 통과 기준의 '참고할 단원 목표': 늘 첫 목표를 쓰면 주제가 '북극성 찾기 방탈출'인데 목표는 '달의 모양 변화'가 됨.
+    // 이 활동이 고른 개념(pick.kc, 없으면 주제에 나온 개념)이 가장 많이 든 목표로, 같으면 첫 목표 (12-31)
+    const focus = kcPick.length ? kcPick : kc0.filter(inTopic);
+    const goalHit = (g) => focus.filter((w) => w.split(/[\s·,]+/).some((x) => x.length >= 2 && g.includes(x.replace(/(하기|기)$/, '')))).length;
+    const goal = crit.reduce((best, g) => (goalHit(g) > goalHit(best) ? g : best), crit[0]);
     const surprise = strip(pick.surprise || type.surprise[0]);
     // 3번 질문에서 막힐 때 생각할 곳: 옛 유형의 단계 문장은 '깜짝 미션(일반 예) 포함하기'라 오늘의 깜짝 미션과 다른 예가 섞임.
     // 괄호 속 일반 예는 빼고, 넣을 곳(3컷·GIF 장면 등)이 없으면 작품의 어느 부분에 넣을지로 (12-29)
@@ -148,7 +153,7 @@
       {
         label: '핵심 내용 떠올리기',
         ask: `이 단원에서 배운 내용(${kcs}) 가운데 하나를 골라, 그 뜻이나 까닭을 친구에게 알려 주듯 말해 보게 물어봐 줘. 막히면 뜻풀이 문장("~는 …야"처럼 말해 봐)은 주지 말고, 그 내용이 보이는 생활 속 장면을 떠올리게 물어봐 줘.`,
-        pass: `고른 것 하나의 뜻이나 까닭, 예 중 1가지를 교과서에 맞게 내 말로 말하기. 고르지 않은 것은 말하지 않아도 통과야.${crit[0] ? ` (참고할 단원 목표: ${strip(crit[0])})` : ''}`,
+        pass: `고른 것 하나의 뜻이나 까닭, 예 중 1가지를 교과서에 맞게 내 말로 말하기. 고르지 않은 것은 말하지 않아도 통과야.${goal ? ` (참고할 단원 목표: ${strip(goal)})` : ''}`,
       },
       {
         label: '친구 생각 살펴보기',

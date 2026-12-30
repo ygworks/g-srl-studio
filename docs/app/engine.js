@@ -88,7 +88,8 @@
     }
     return s;
   }
-  const bare = (s) => String(s).replace(/\s*[(（][^)）]*[)）]/g, '').trim() || String(s);
+  // 괄호를 떼면 기호만 남는 개념('(두 자리 수)×(한 자리 수)' → '×')은 그대로 둠 (12-30)
+  const bare = (s) => ((b) => (/[가-힣A-Za-z0-9]/.test(b) ? b : String(s)))(String(s).replace(/\s*[(（][^)）]*[)）]/g, '').trim());
   const gradeName = (g) => (g ? `${g}학년` : '공통');
 
   // ── 새 조합의 내용 만들기 (1차 미션은 저장된 내용을 그대로 씀) ─────────
@@ -113,7 +114,9 @@
     const about = `${pick.idea || ''} ${pick.task || ''}`;
     const inTopic = (w) => about.includes(w) || w.split(/\s+/).some((x) => x.length >= 2 && about.includes(x.replace(/(하기|기)$/, '')));
     const kc0 = card.key_concepts.map(bare);
-    const kc = [...kc0.filter(inTopic), ...kc0.filter((w) => !inTopic(w))];
+    // match_kc.py가 활동마다 뜻으로 골라 둔 차례(pick.kc, '음표 길이' ↔ '음의 길고 짧음')가 있으면 그것을 먼저 (12-30)
+    const kcPick = (pick.kc || []).map(bare).filter((w) => kc0.includes(w));
+    const kc = kcPick.length ? [...kcPick, ...kc0.filter((w) => !kcPick.includes(w))] : [...kc0.filter(inTopic), ...kc0.filter((w) => !inTopic(w))];
     const kcs = kc.slice(0, 3).join(', ');
     const steps = type.steps.map(strip);
     // '친구 생각' 질문의 틀린 생각: 만드는 쪽(match_traps.py)이 주제에 맞춰 골라 둔 짝을 쓰고, 없으면 활동 차례대로 돌려 씀

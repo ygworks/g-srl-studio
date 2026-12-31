@@ -136,8 +136,14 @@
     // 1번 통과 기준의 '참고할 단원 목표': 늘 첫 목표를 쓰면 주제가 '북극성 찾기 방탈출'인데 목표는 '달의 모양 변화'가 됨.
     // 이 활동이 고른 개념(pick.kc, 없으면 주제에 나온 개념)이 가장 많이 든 목표로, 같으면 첫 목표 (12-31)
     const focus = kcPick.length ? kcPick : kc0.filter(inTopic);
-    const goalHit = (g) => focus.filter((w) => w.split(/[\s·,]+/).some((x) => x.length >= 2 && g.includes(x.replace(/(하기|기)$/, '')))).length;
-    const goal = crit.reduce((best, g) => (goalHit(g) > goalHit(best) ? g : best), crit[0]);
+    // 교과 이름·흔한 낱말('음악 국가유산'의 '음악', '우리 지역'의 '우리')만 겹쳐서는 맞는 목표로 치지 않음 (12-31)
+    const plainW = ['음악', '미술', '체육', '과학', '수학', '국어', '사회', '도덕', '실과', '영어', '우리', '나의'];
+    const hitBy = (ws) => (g) => ws.filter((w) => w.split(/[\s·,]+/).some((x) => x.length >= 2 && !plainW.includes(x) && g.includes(x.replace(/(하기|기)$/, '')))).length;
+    const bestBy = (f) => crit.reduce((best, g) => (f(g) > f(best) ? g : best), crit[0]);
+    // 고른 개념이 어느 목표에도 없으면 1번에 보인 개념으로 다시 찾고, 그래도 없으면 목표를 붙이지 않음:
+    // 첫 목표로 두면 '음악 국가유산, 행진 음악'을 묻는데 목표는 '빠르기나 셈여림…'이 되어 AI가 엉뚱한 것을 기대함 (12-31)
+    const shown = kc.slice(0, nKc);
+    const goal = [hitBy(focus), hitBy(shown)].map((f) => [bestBy(f), f]).map(([g, f]) => (g && f(g) > 0 ? g : null)).find(Boolean) || null;
     const surprise = strip(pick.surprise || type.surprise[0]);
     // 3번 질문에서 막힐 때 생각할 곳: 옛 유형의 단계 문장은 '깜짝 미션(일반 예) 포함하기'라 오늘의 깜짝 미션과 다른 예가 섞임.
     // 괄호 속 일반 예는 빼고, 넣을 곳(3컷·GIF 장면 등)이 없으면 작품의 어느 부분에 넣을지로 (12-29)

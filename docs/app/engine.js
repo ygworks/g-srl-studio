@@ -118,9 +118,13 @@
     const kc0 = card.key_concepts.map(bare);
     // match_kc.py가 활동마다 뜻으로 골라 둔 차례(pick.kc, '음표 길이' ↔ '음의 길고 짧음')가 있으면 그것을 먼저 (12-30)
     const kcPick = (pick.kc || []).map(bare).filter((w) => kc0.includes(w));
-    const kc = kcPick.length ? [...kcPick, ...kc0.filter((w) => !kcPick.includes(w))] : [...kc0.filter(inTopic), ...kc0.filter((w) => !inTopic(w))];
+    const rest = kc0.filter((w) => !kcPick.includes(w));
+    const kc = kcPick.length ? [...kcPick, ...rest.filter(inTopic), ...rest.filter((w) => !inTopic(w))] : [...kc0.filter(inTopic), ...kc0.filter((w) => !inTopic(w))];
+    // 1번 질문에 보일 개념 수: 늘 3개를 채우면 고른 개념이 1개뿐일 때('바느질 도구') 주제와 먼 '식재료의 생산, 식재료 선택'이 같이 나와
+    // 학생이 오늘 활동과 다른 것을 골라 답함(picks 1,020개). 고른 개념과 주제에 나온 개념만, 그래도 2개가 안 되면 2개까지 (12-31)
+    const nKc = kcPick.length ? Math.min(3, Math.max(2, kcPick.length + rest.filter(inTopic).length)) : 3;
     // 개념 안에 쉼표가 있으면('longer, stronger, taller, bigger') 세 개가 일곱 개처럼 보이니 번호로 나눔 (12-30)
-    const kcs = kc.slice(0, 3).some((w) => w.includes(',')) ? kc.slice(0, 3).map((w, i) => `${'①②③'[i]} ${w}`).join(' ') : kc.slice(0, 3).join(', ');
+    const kcs = kc.slice(0, nKc).some((w) => w.includes(',')) ? kc.slice(0, nKc).map((w, i) => `${'①②③'[i]} ${w}`).join(' ') : kc.slice(0, nKc).join(', ');
     const steps = type.steps.map(strip);
     // '친구 생각' 질문의 틀린 생각: 만드는 쪽(match_traps.py)이 주제에 맞춰 골라 둔 짝을 쓰고, 없으면 활동 차례대로 돌려 씀
     const ms = card.misconceptions;
